@@ -1,0 +1,15 @@
+#!/bin/bash
+# Post-commit hook: Re-index code after committing changes
+
+# Get the project directory (works for both regular repos and submodules)
+PROJECT_DIR="$(git rev-parse --show-toplevel)"
+
+BINARY="$HOME/.swiftpm/bin/semantickit"
+
+if [ -x "$BINARY" ]; then
+  echo "📚 [post-commit] Re-indexing after commit..."
+  ("$BINARY" index "$PROJECT_DIR" > /tmp/semantickit-post-commit.log 2>&1 &)
+else
+  echo "⚠️  semantickit not found at $BINARY"
+  echo "    Install with: cd ~/Developer/semantickit && swift package plugin install-daemon"
+fi
